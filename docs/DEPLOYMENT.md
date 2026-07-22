@@ -10,6 +10,8 @@
 
 Create a Render Blueprint from this repository. Before first use, provide the `sync: false` values for `CORS_ORIGINS`, `DEMO_LOGIN_SECRET`, and optional `GEMINI_API_KEY`. The Blueprint generates `JWT_SECRET` and injects the PostgreSQL connection string.
 
+The Blueprint pins `PYTHON_VERSION` to 3.12.11 so Render does not select a newer runtime that is incompatible with the pinned binary dependencies.
+
 Free Render services can spin down, and free PostgreSQL expires after 30 days. This topology is appropriate for a portfolio demo, not production.
 
 Verify `/health`, all five demo logins, `/api/me`, case list/create/update, schedule generation, role-denied requests, reset, and both AI source modes.
