@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { CaseType, CaseStatus, CourtCase } from '../types';
-import { addStoredCase } from '../constants';
+import { createCase } from '../services/api';
 
 interface CourtFormState {
   state: string;
@@ -26,6 +26,7 @@ const CitizenDashboard: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [generatedCaseId, setGeneratedCaseId] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [form, setForm] = useState<CourtFormState>({
     state: '',
     district: '',
@@ -60,19 +61,14 @@ const CitizenDashboard: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
-    
-    // Simulate automated routing to Judicial Screening
-    setTimeout(() => {
+    setSubmitError('');
+    try {
       const year = new Date().getFullYear();
-      const randomNum = Math.floor(Math.random() * 9000 + 1000);
-      const districtCode = form.district.substring(0, 2).toUpperCase() || 'DL';
-      const caseId = `NF/${year}/${districtCode}/${randomNum}`;
-      
-      const newCase: CourtCase = {
-        id: caseId,
+      const draftCase: CourtCase = {
+        id: 'assigned-by-server',
         type: (form.caseCategory as CaseType) || CaseType.CIVIL,
         description: form.caseDescription,
         filingYear: year,
@@ -95,12 +91,14 @@ const CitizenDashboard: React.FC = () => {
         priorityScore: 0
       };
 
-      addStoredCase(newCase);
-      
-      setGeneratedCaseId(caseId);
-      setIsProcessing(false);
+      const savedCase = await createCase(draftCase);
+      setGeneratedCaseId(savedCase.id);
       setIsSubmitted(true);
-    }, 1500);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'The filing could not be submitted.');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   if (isProcessing) {
@@ -255,6 +253,7 @@ const CitizenDashboard: React.FC = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="bg-white border border-slate-300 shadow-sm overflow-hidden">
+        {submitError && <div role="alert" className="m-6 border border-red-300 bg-red-50 p-4 text-sm text-red-800">{submitError}</div>}
         {/* Section A: Jurisdiction */}
         <div className="bg-slate-50 border-b border-slate-300 px-6 py-3">
           <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Section A: Jurisdictional Information</h3>

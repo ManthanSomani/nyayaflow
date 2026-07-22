@@ -9,6 +9,8 @@ import MediatorDashboard from './components/MediatorDashboard';
 import ArbitratorDashboard from './components/ArbitratorDashboard';
 import Home from './components/Home';
 import Login from './components/Login';
+import { getMe, hasSession, logout, SessionUser } from './services/api';
+import { hydrateStoredCases } from './constants';
 
 enum View {
   HOME = 'home',
@@ -21,22 +23,20 @@ const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<View>(View.HOME);
 
   useEffect(() => {
-    const savedRole = localStorage.getItem('userRole') as UserRole;
-    if (savedRole && savedRole !== UserRole.NONE) {
-      setRole(savedRole);
-      setCurrentView(View.DASHBOARD);
-    }
+    if (!hasSession()) return;
+    void getMe().then((user) => handleLogin(user)).catch(() => logout());
   }, []);
 
-  const handleLogin = (selectedRole: UserRole) => {
-    setRole(selectedRole);
+  const handleLogin = (user: SessionUser) => {
+    setRole(user.role);
     setCurrentView(View.DASHBOARD);
+    void hydrateStoredCases().catch((error) => console.error('Case hydration failed', error));
   };
 
   const handleLogout = () => {
     setRole(UserRole.NONE);
     setCurrentView(View.HOME);
-    localStorage.removeItem('userRole');
+    logout();
   };
 
   const renderDashboard = () => {

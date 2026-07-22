@@ -37,7 +37,7 @@ export const generateDailySchedule = (cases: CourtCase[]): ScheduledHearing[] =>
     if (hearingEnd > endTime) break;
 
     schedule.push({
-      id: `HEAR-${Math.random().toString(36).substr(2, 9)}`,
+      id: `HEAR-${c.id.replace(/\W/g, '-')}`,
       caseId: c.id,
       caseTitle: `${c.type.toUpperCase()} - ${c.id}`,
       startTime: currentCursor.toISOString(),
@@ -54,7 +54,7 @@ export const generateDailySchedule = (cases: CourtCase[]): ScheduledHearing[] =>
       const bufferEnd = new Date(currentCursor.getTime() + 15 * 60000); // 15 min buffer
       if (bufferEnd <= endTime) {
         schedule.push({
-          id: `BUFF-${Math.random().toString(36).substr(2, 9)}`,
+          id: `BUFF-${c.id.replace(/\W/g, '-')}`,
           caseId: 'BUFFER',
           caseTitle: 'Contingency Buffer',
           startTime: currentCursor.toISOString(),

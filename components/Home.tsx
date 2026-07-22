@@ -23,7 +23,7 @@ const Home: React.FC<HomeProps> = ({ onGoToLogin }) => {
 
           <div className="hidden lg:flex items-center gap-6">
             {['Home', 'Mediation', 'Court Schedule', 'Advocates', 'Help'].map(item => (
-              <a key={item} href="#" onClick={(e) => {e.preventDefault(); onGoToLogin();}} className="nav-link">{item}</a>
+              <button key={item} type="button" onClick={onGoToLogin} className="nav-link">{item}</button>
             ))}
           </div>
 
@@ -105,9 +105,9 @@ const Home: React.FC<HomeProps> = ({ onGoToLogin }) => {
             <span className="text-white font-bold">NyayaFlow Prototype</span>
           </div>
           <div className="flex gap-8 text-xs font-medium uppercase tracking-widest">
-            <a href="#" className="hover:text-white transition">Platform Status</a>
-            <a href="#" className="hover:text-white transition">Documentation</a>
-            <a href="#" className="hover:text-white transition">Help Desk</a>
+            <a href="https://github.com/ManthanSomani/nyayaflow#service-health" target="_blank" rel="noreferrer" className="hover:text-white transition">Platform Status</a>
+            <a href="https://github.com/ManthanSomani/nyayaflow/tree/main/docs" target="_blank" rel="noreferrer" className="hover:text-white transition">Documentation</a>
+            <a href="https://github.com/ManthanSomani/nyayaflow/issues" target="_blank" rel="noreferrer" className="hover:text-white transition">Help Desk</a>
           </div>
           <p className="text-[10px]">NyayaFlow &copy; 2025 - Hackathon Demo Prototype</p>
         </div>

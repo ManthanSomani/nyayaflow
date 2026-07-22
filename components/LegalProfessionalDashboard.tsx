@@ -1,7 +1,7 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CourtCase, CaseStatus } from '../types';
-import { MOCK_CASES } from '../constants';
+import { getStoredCases, hydrateStoredCases } from '../constants';
 import { generateMediationAgreement } from '../services/geminiService';
 
 const LegalProfessionalDashboard: React.FC = () => {
@@ -9,8 +9,11 @@ const LegalProfessionalDashboard: React.FC = () => {
   const [unavailable, setUnavailable] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [agreement, setAgreement] = useState<string | null>(null);
+  const [myCases, setMyCases] = useState<CourtCase[]>(getStoredCases().slice(0, 5));
 
-  const myCases = MOCK_CASES.slice(0, 5);
+  useEffect(() => {
+    void hydrateStoredCases().then((items) => setMyCases(items.slice(0, 5))).catch((error) => console.error('Could not load API cases', error));
+  }, []);
 
   const handleGenerateAgreement = async (c: CourtCase) => {
     setIsGenerating(true);

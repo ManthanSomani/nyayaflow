@@ -43,10 +43,13 @@ const Layout: React.FC<LayoutProps> = ({ children, role, onLogout }) => {
         </div>
       </nav>
       <main className="flex-1 container mx-auto p-4 md:p-8">
+        <div role="note" className="mb-5 rounded border border-amber-300 bg-amber-50 p-3 text-center text-xs font-semibold text-amber-900">
+          Independent portfolio prototype — not affiliated with or operated by the Indian judiciary.
+        </div>
         {children}
       </main>
       <footer className="bg-white border-t p-4 text-center text-slate-500 text-[10px] uppercase tracking-widest font-bold">
-        NyayaFlow &copy; 2025 - Optimized Judicial Workspace Prototype
+        NyayaFlow &copy; 2026 — Engineering portfolio prototype using deterministic demo data
       </footer>
     </div>
   );

@@ -1,11 +1,21 @@
 
-import React, { useState } from 'react';
-import { MOCK_CASES } from '../constants';
-import { CaseType } from '../types';
+import React, { useEffect, useState } from 'react';
+import { getStoredCases, hydrateStoredCases } from '../constants';
+import { CourtCase } from '../types';
 
 const ArbitratorDashboard: React.FC = () => {
-  const [activeCase, setActiveCase] = useState(MOCK_CASES[0]);
+  const [cases, setCases] = useState<CourtCase[]>(getStoredCases());
+  const [activeCase, setActiveCase] = useState<CourtCase>(cases[0]);
   const [decision, setDecision] = useState<string | null>(null);
+
+  useEffect(() => {
+    void hydrateStoredCases().then((items) => {
+      const queue = items.filter((item) => item.status === 'Arbitration' || item.status === 'Arbitration Pending');
+      const next = queue.length ? queue : items;
+      setCases(next);
+      if (next[0]) setActiveCase(next[0]);
+    }).catch((error) => console.error('Could not load API cases', error));
+  }, []);
 
   const handleDecision = (type: string) => {
     setDecision(`FINAL ARBITRAL AWARD: After reviewing evidence for ${activeCase.id}, a decision is rendered in ${type}. This decision is legally binding and will be entered into the court record.`);
@@ -20,7 +30,7 @@ const ArbitratorDashboard: React.FC = () => {
         </div>
         <div className="bg-amber-50 text-amber-700 px-4 py-2 rounded-lg border border-amber-200 flex items-center gap-2">
            <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
-           <span className="text-xs font-bold uppercase">4 Pending Awards</span>
+           <span className="text-xs font-bold uppercase">{cases.length} Demo Awards</span>
         </div>
       </div>
 
@@ -28,7 +38,7 @@ const ArbitratorDashboard: React.FC = () => {
         <div className="lg:col-span-1 space-y-4">
           <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest px-2">Pending Queue</h3>
           <div className="space-y-2">
-            {MOCK_CASES.slice(0, 5).map(c => (
+            {cases.slice(0, 5).map(c => (
               <button 
                 key={c.id}
                 onClick={() => {setActiveCase(c); setDecision(null);}}
@@ -42,7 +52,7 @@ const ArbitratorDashboard: React.FC = () => {
         </div>
 
         <div className="lg:col-span-3 space-y-6">
-          <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm min-h-[500px] flex flex-col">
+          {activeCase && <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm min-h-[500px] flex flex-col">
             <div className="flex justify-between items-start mb-8 border-b pb-6">
                <div>
                  <h3 className="text-xl font-black text-slate-800 uppercase tracking-tight">Review Case: {activeCase.id}</h3>
@@ -100,7 +110,7 @@ const ArbitratorDashboard: React.FC = () => {
                 </div>
               )}
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </div>
