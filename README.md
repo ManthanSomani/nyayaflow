@@ -1,6 +1,6 @@
 # NyayaFlow
 
-[Live frontend](https://nyayaflow-rho.vercel.app/)
+[Live frontend](https://nyayaflow-sigma.vercel.app/) · [API health](https://nyayaflow-api.onrender.com/health)
 
 NyayaFlow is an independent engineering portfolio prototype for court scheduling and online dispute resolution workflows. It combines role-based React dashboards with a FastAPI API, PostgreSQL-compatible persistence, deterministic demo cases, constraint-aware scheduling, explainable rules, and optional server-side Gemini drafting.
 
