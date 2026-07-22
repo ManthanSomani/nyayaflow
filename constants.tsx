@@ -1,5 +1,6 @@
 
 import { CaseType, CourtCase, CaseStatus } from './types';
+import { createCase as createCaseApi, listCases, resetCases, updateCase as updateCaseApi } from './services/api';
 
 export const CASE_TYPES = [
   CaseType.CIVIL,
@@ -9,20 +10,25 @@ export const CASE_TYPES = [
   CaseType.CONSUMER
 ];
 
-const NAMES = ["Rajesh Kumar", "Amit Shah", "Suresh Raina", "Priyanka Chopra", "Aditi Rao", "Vijay Mallya", "Narendra Modi", "Rahul Gandhi", "Arvind Kejriwal", "Mamata Banerjee"];
+const NAMES = ["Demo Petitioner A", "Demo Petitioner B", "Demo Petitioner C", "Demo Respondent A", "Demo Respondent B"];
 
-// Helper function to create a randomized mock court case
+const seededNumber = (seed: number) => {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+// Deterministic portfolio-demo case generator.
 export const createMockCase = (index: number, status: CaseStatus = CaseStatus.FILED): CourtCase => {
-  const type = CASE_TYPES[Math.floor(Math.random() * CASE_TYPES.length)];
-  const ageDays = Math.floor(Math.random() * 1500) + 50;
-  const claimAmount = Math.floor(Math.random() * 1000000) + 1000;
-  const witnessRequired = Math.random() > 0.5;
-  const reliability = 0.3 + Math.random() * 0.65;
-  const adjournments = Math.floor(Math.random() * 12);
+  const type = CASE_TYPES[index % CASE_TYPES.length];
+  const ageDays = Math.floor(seededNumber(index + 1) * 1450) + 50;
+  const claimAmount = Math.floor(seededNumber(index + 2) * 999000) + 1000;
+  const witnessRequired = seededNumber(index + 3) > 0.5;
+  const reliability = 0.3 + seededNumber(index + 4) * 0.65;
+  const adjournments = Math.floor(seededNumber(index + 5) * 12);
   
   const settlementProb = (type === CaseType.CIVIL || type === CaseType.CONSUMER) && claimAmount < 100000 ? 0.85 : 0.25;
   const delayProb = (reliability < 0.5 || witnessRequired || adjournments > 5) ? 0.75 : 0.25;
-  const duration = (type === CaseType.CRIMINAL) ? 45 : 15 + Math.floor(Math.random() * 20);
+  const duration = (type === CaseType.CRIMINAL) ? 45 : 15 + Math.floor(seededNumber(index + 11) * 20);
 
   const descriptions: Record<CaseType, string> = {
     [CaseType.CIVIL]: "Property dispute regarding land ownership and boundary encroachment.",
@@ -40,16 +46,16 @@ export const createMockCase = (index: number, status: CaseStatus = CaseStatus.FI
     ageDays,
     claimAmount,
     previousAdjournments: adjournments,
-    lawyerExperienceYears: Math.floor(Math.random() * 30),
+    lawyerExperienceYears: Math.floor(seededNumber(index + 6) * 30),
     lawyerReliability: reliability,
-    opposingLawyerReliability: 0.3 + Math.random() * 0.65,
+    opposingLawyerReliability: 0.3 + seededNumber(index + 7) * 0.65,
     witnessRequired,
-    policeReportPending: type === CaseType.CRIMINAL && Math.random() > 0.7,
-    documentCompleteness: 0.5 + Math.random() * 0.5,
-    workloadToday: 50 + Math.floor(Math.random() * 50),
+    policeReportPending: type === CaseType.CRIMINAL && seededNumber(index + 8) > 0.7,
+    documentCompleteness: 0.5 + seededNumber(index + 9) * 0.5,
+    workloadToday: 50 + Math.floor(seededNumber(index + 10) * 50),
     status: status,
-    petitioner: NAMES[Math.floor(Math.random() * NAMES.length)],
-    respondent: NAMES[Math.floor(Math.random() * NAMES.length)],
+    petitioner: NAMES[index % NAMES.length],
+    respondent: NAMES[(index + 2) % NAMES.length],
     settlementProbability: settlementProb,
     delayProbability: delayProb,
     estimatedDurationMinutes: duration,
@@ -74,10 +80,17 @@ export const getStoredCases = (): CourtCase[] => {
 };
 
 // Add a single case to the persistent store
+export const hydrateStoredCases = async (): Promise<CourtCase[]> => {
+  const cases = await listCases();
+  localStorage.setItem('nyayaFlowCases', JSON.stringify(cases));
+  return cases;
+};
+
 export const addStoredCase = (newCase: CourtCase) => {
   const cases = getStoredCases();
   cases.push(newCase);
   localStorage.setItem('nyayaFlowCases', JSON.stringify(cases));
+  void createCaseApi(newCase).then(hydrateStoredCases).catch((error) => console.error('Case sync failed', error));
 };
 
 export const updateStoredCase = (updatedCase: CourtCase) => {
@@ -86,10 +99,12 @@ export const updateStoredCase = (updatedCase: CourtCase) => {
   if (index !== -1) {
     cases[index] = updatedCase;
     localStorage.setItem('nyayaFlowCases', JSON.stringify(cases));
+    void updateCaseApi(updatedCase.id, updatedCase.status).catch((error) => console.error('Case update sync failed', error));
   }
 };
 
-// Reset the storage back to the original mock case set
+// Reset the cache while the API restores the deterministic seed set.
 export const resetStoredCases = () => {
   localStorage.setItem('nyayaFlowCases', JSON.stringify(MOCK_CASES));
+  void resetCases().then(hydrateStoredCases).catch((error) => console.error('Case reset sync failed', error));
 };

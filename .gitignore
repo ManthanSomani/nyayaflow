@@ -11,6 +11,16 @@ node_modules
 dist
 dist-ssr
 *.local
+*.db
+.env
+.venv/
+.venv-*/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+backend/.coverage
+backend/htmlcov/
+*.tsbuildinfo
 
 # Editor directories and files
 .vscode/*

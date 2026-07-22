@@ -1,7 +1,8 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { CourtCase, CaseStatus, CaseType } from '../types';
-import { getStoredCases, CASE_TYPES, addStoredCase, createMockCase, resetStoredCases } from '../constants';
+import { getStoredCases, hydrateStoredCases, updateStoredCase, CASE_TYPES, createMockCase, resetStoredCases } from '../constants';
+import { createCase } from '../services/api';
 import { generateDailySchedule } from '../services/schedulingService';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
@@ -21,6 +22,7 @@ const JudgeDashboard: React.FC = () => {
 
   useEffect(() => {
     loadCases();
+    void hydrateStoredCases().then(setAllCases).catch((error) => console.error('Could not load API cases', error));
   }, []);
 
   const screeningCases = useMemo(() => {
@@ -57,20 +59,22 @@ const JudgeDashboard: React.FC = () => {
       c.id === caseId ? { ...c, status: newStatus } : c
     );
     setAllCases(updated);
-    localStorage.setItem('nyayaFlowCases', JSON.stringify(updated));
+    const changed = updated.find(c => c.id === caseId);
+    if (changed) updateStoredCase(changed);
   };
 
-  const handleSimulateBacklog = () => {
+  const handleSimulateBacklog = async () => {
+    setIsRescheduling(true);
     for (let i = 0; i < 10; i++) {
-        const nc = createMockCase(allCases.length + i, CaseStatus.FILED);
-        addStoredCase(nc);
+      await createCase(createMockCase(allCases.length + i, CaseStatus.FILED));
     }
-    loadCases();
+    setAllCases(await hydrateStoredCases());
+    setIsRescheduling(false);
   };
 
   const handleBatchReschedule = () => {
     setIsRescheduling(true);
-    // Simulate AI optimization engine
+    // Recalculate the deterministic scheduling engine after the UI transition.
     setTimeout(() => {
       loadCases(); // Refresh data to trigger useMemo re-calc
       setIsRescheduling(false);
@@ -80,7 +84,7 @@ const JudgeDashboard: React.FC = () => {
   };
 
   const handleReset = () => {
-    if (confirm("This will clear your current local database and refill with fresh mock data. Continue?")) {
+    if (confirm("This will restore the deterministic portfolio demo dataset. Continue?")) {
         resetStoredCases();
         loadCases();
     }
@@ -116,10 +120,11 @@ const JudgeDashboard: React.FC = () => {
         <h2 className="text-2xl font-black uppercase tracking-tighter text-slate-800">Judicial Control Panel</h2>
         <div className="flex gap-2">
             <button 
-                onClick={handleSimulateBacklog}
+                onClick={() => void handleSimulateBacklog()}
+                disabled={isRescheduling}
                 className="px-4 py-2 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest hover:bg-indigo-700 transition shadow-sm rounded-sm"
             >
-                Add 10 Filed Cases
+                {isRescheduling ? 'Adding Demo Cases…' : 'Add 10 Demo Cases'}
             </button>
             <button 
                 onClick={handleReset}

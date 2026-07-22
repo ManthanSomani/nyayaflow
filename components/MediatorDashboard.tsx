@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { CourtCase, CaseStatus, CaseType } from '../types';
-import { getStoredCases, updateStoredCase } from '../constants';
+import { getStoredCases, hydrateStoredCases, updateStoredCase } from '../constants';
 import { generateMediationAgreement } from '../services/geminiService';
 
 const MediatorDashboard: React.FC = () => {
@@ -15,6 +15,7 @@ const MediatorDashboard: React.FC = () => {
   useEffect(() => {
     const loadedCases = getStoredCases();
     setCases(loadedCases);
+    void hydrateStoredCases().then((items) => setCases(items.filter(c => c.status === CaseStatus.MEDIATION || c.status === CaseStatus.AWAITING_RESPONSE))).catch((error) => console.error('Could not load API cases', error));
     // Auto-select first mediation case if none selected
     const mediationCases = loadedCases.filter(c => c.status === CaseStatus.MEDIATION);
     if (mediationCases.length > 0 && !selectedCaseId) {
